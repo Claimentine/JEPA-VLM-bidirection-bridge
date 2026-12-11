@@ -1,0 +1,33 @@
+# Used for: V-JEPA2 feature extraction, video clip splitting (ffmpeg),
+# ThinkJEPA's own cache_train utilities (load_dense_jepa_encoder,
+# CortexGuidedVideoPredictor). Roughly: everything under vans_qa/demo/ and
+# vans_qa/full_scale/ that is NOT the Qwen3-VL training/eval scripts.
+name: thinkjepa
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  # Pinned to the conda-forge build specifically: with plain "ffmpeg", conda
+  # resolves the outdated pytorch-channel build (ffmpeg 4.3) ahead of
+  # conda-forge because of this file's channel order, and that build is
+  # linked against libopenh264.so.5 while conda-forge's openh264 package
+  # ships .so.6 -- ffmpeg fails at runtime with a missing .so, not at
+  # install time, so the breakage doesn't surface until something actually
+  # invokes ffmpeg.
+  - conda-forge::ffmpeg
+  - pip
+  - pip:
+      - torch==2.12.1
+      - torchvision
+      - opencv-python==4.13.0.92
+      - numpy==2.4.6
+      - huggingface_hub==1.20.1
+      - yt-dlp[default]==2026.7.4
+      - yt-dlp-ejs   # node-based JS-challenge solver yt-dlp needs for YouTube bot-check bypass
+      - decord
+      - timm   # ThinkJEPA's vjepa2/src/models/utils/modules.py imports timm.layers.drop_path
+      - h5py   # egodex/trajectory_dataset.py, egodex/utils/trajectory_data_utils.py
+      - tqdm   # cache_train/thinker_train.py, egodex/utils/trajectory_data_utils.py
